@@ -1,14 +1,14 @@
 {
   "schema": "ada.regression.v1",
-  "decision": "add",
-  "reason": "One test earns a lasting place: the project's offline test, now tagged @D-1. It already covers offline add, tags, optional fields and order after reload.",
+  "decision": "nothing",
+  "reason": "Build's offline test, already tagged @D-1, covers AC-1 to AC-4 in one test. It passed twice, so no test is added or changed.",
   "tests": [
     {
       "path": "test/e2e/offline.spec.ts",
       "title": "tasks are added offline and keep their order after a reload",
-      "change": "extended",
+      "change": "kept",
       "tags": ["@D-1"],
-      "reason": "Adds tasks offline with and without due date and tags, then checks order after reload. It covers AC-1 to AC-4, so no new test."
+      "reason": "Adds tasks offline with and without due date and tags, then checks order after reload. Unchanged by this run."
     }
   ],
   "blast_radius": [

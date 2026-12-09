@@ -1,98 +1,37 @@
 {
   "schema": "ada.report.v1",
-  "run_id": "76c14d9d-f9b9-5270-b0de-d26bfa880da8",
+  "run_id": "00000000-0000-4000-8000-eb799d000000",
   "project_id": "705ae247-9960-4685-97a5-ecb431b00359",
-  "deliverable": { "id": "f0315b68-0f41-483f-b9b6-57675c24590f", "ref": "D-1", "version": 3 },
+  "deliverable": {"id": "f0315b68-0f41-483f-b9b6-57675c24590f", "ref": "D-1", "version": 3},
   "stage": "test_run",
   "outcome": "completed",
-  "plan": "Rerun after Build's fix: write the brief's config, run the unit tests of tasks and App and the existing e2e tests, rerun every test the earlier attempts wrote (TC-1 to TC-13) on the head with no new check, give TC-8 and TC-9 as fixed or open, then play the walkthrough last.",
+  "plan": "Choose which of the Deliverable's tests earn a lasting place, run the kept test and the blast-radius file on the changed app, and send the reports.",
   "acceptance_criteria": [
-    { "id": "AC-1", "status": "met", "tests": ["TC-1", "TC-4", "TC-6", "TC-7", "TC-9", "TC-12"] },
-    { "id": "AC-2", "status": "met", "tests": ["TC-2", "TC-10"] },
-    { "id": "AC-3", "status": "met", "tests": ["TC-3", "TC-8", "TC-11"] },
-    { "id": "AC-4", "status": "met", "tests": ["TC-4", "TC-12", "TC-13"] }
+    {"id": "AC-1", "status": "met", "tests": ["test/e2e/offline.spec.ts"]},
+    {"id": "AC-2", "status": "met", "tests": ["test/e2e/offline.spec.ts"]},
+    {"id": "AC-3", "status": "met", "tests": ["test/e2e/offline.spec.ts"]},
+    {"id": "AC-4", "status": "met", "tests": ["test/e2e/offline.spec.ts"]}
   ],
   "comments_addressed": [],
   "commands": [
-    { "command": "curl -sS -o /dev/null -w %{http_code} https://qa-1.ada.test/ (ad hoc: 200, page names /assets/index-4u1R39OO.js)", "exit": 0, "when": "after_change" },
-    { "command": "curl -sS https://qa-1.ada.test/sw.js | diff - public/sw.js (ad hoc: the served worker stores every ok same-origin GET; the work folder copy stores only precached paths)", "exit": 1, "when": "after_change" },
-    { "command": "npm ci", "exit": 0, "when": "after_change" },
-    { "command": "npx playwright install chromium", "exit": 0, "when": "after_change" },
-    { "command": "npx vitest run test/unit (16 passed)", "exit": 0, "when": "after_change" },
-    { "command": "npx playwright test --config=out/playwright.config.ts test/e2e/offline.spec.ts --project=head", "exit": 0, "when": "after_change" },
-    { "command": "npx playwright test --config=out/playwright.config.ts test/e2e/app.spec.ts --project=head", "exit": 0, "when": "after_change" },
-    { "command": "npx playwright test --config=out/playwright.config.ts test/coverage/browser/offline-add.spec.ts --project=head", "exit": 0, "when": "after_change" },
-    { "command": "npx playwright test --config=out/playwright.config.ts test/coverage/browser/order-after-reload.spec.ts --project=head", "exit": 0, "when": "after_change" },
-    { "command": "npx playwright test --config=out/playwright.config.ts test/coverage/browser/no-internet.spec.ts --project=head", "exit": 0, "when": "after_change" },
-    { "command": "npx playwright test --config=out/playwright.config.ts out/run-once/add-task.spec.ts --project=head", "exit": 0, "when": "after_change" },
-    { "command": "npx playwright test --config=out/playwright.config.ts out/run-once/reopen-browser.spec.ts --project=head", "exit": 0, "when": "after_change" },
-    { "command": "npx playwright test --config=out/playwright.config.ts out/run-once/added-checks.spec.ts --project=head", "exit": 0, "when": "after_change" },
-    { "command": "npx playwright test --config=out/playwright.config.ts out/run-once/walkthrough/d-1.spec.ts --project=head", "exit": 0, "when": "after_change" }
+    {"command": "npm ci", "exit": 0, "when": "before_change"},
+    {"command": "npx playwright install chromium", "exit": 0, "when": "before_change"},
+    {"command": "npx playwright test --config=out/playwright.config.ts test/e2e/offline.spec.ts --project=head", "exit": 0, "when": "after_change"},
+    {"command": "npx playwright test --config=out/playwright.config.ts test/e2e/offline.spec.ts --project=head", "exit": 0, "when": "after_change"},
+    {"command": "npx playwright test --config=out/playwright.config.ts test/e2e/app.spec.ts --project=head", "exit": 0, "when": "after_change"},
+    {"command": "ada send out/playwright-report.json", "exit": 0, "when": "after_change"}
   ],
-  "files_changed": ["out/playwright.config.ts", "out/report.json"],
-  "diff_lines": 30,
+  "files_changed": ["out/regression.json", "out/report.json"],
+  "diff_lines": 0,
   "handoff": {
-    "done": [
-      "Wrote out/playwright.config.ts exactly as the brief gives it, which removes two env lines an earlier attempt had added.",
-      "Unit tests test/unit/tasks.test.ts and test/unit/App.test.tsx: 16 passed.",
-      "Existing e2e tests test/e2e/offline.spec.ts and test/e2e/app.spec.ts passed on the head; reports sent.",
-      "TC-1, TC-4 and TC-6 (coverage) passed on the first run; reports sent.",
-      "TC-2, TC-3, TC-7 and TC-10 to TC-13 passed on the first run; TC-5 is skipped as a manual laptop restart; reports sent.",
-      "TC-8 is fixed: it passed on the first run on 38a943307aa4b9b34d3f9333308b073d38a20680; the item now reads Weekly shop 2026-12-19 home food budget errands.",
-      "TC-9 is fixed: it passed on the first run on 38a943307aa4b9b34d3f9333308b073d38a20680; the file fetched after install answered 200 offline and is in the tasks-v2 cache.",
-      "Played walkthrough D-1 last, once, on the head; sent its report and video."
-    ],
-    "remaining": [
-      "Manual check TD-5 (TC-5): restart the laptop with the network off and check the list in each browser.",
-      "Manual check of AC-1, AC-2 and AC-3 in Firefox and WebKit, which the brief's config does not run.",
-      "The QA person reviews the run at the Test run gate."
-    ],
-    "decisions": [
-      "Low, unconfirmed, for the QA person: the TC-9 fix makes the offline cache keep every same-origin file the app fetches, with no allow-list or size limit. This is what Code review's security finding at public/sw.js line 36 warned against. No server data exists today, so nothing sensitive is cached now. Confirmed by reading the served sw.js and by TC-9's cache state.",
-      "Low, confirmed, finding: each tag now holds a trailing space inside its own element (home, food, ...) to make the gap on screen. Assistive technology and copy and paste carry the extra space. No criterion covers it. Seen in TC-8's attached element boxes.",
-      "Low, confirmed, finding (Code review, src/tasks.ts line 58): repeated tags are dropped silently (TC-11). No criterion asks for this, so the product owner should confirm it.",
-      "Added no check: the brief is a rerun after Build's fix."
-    ],
-    "uncertain": [
-      "AC-1 asks for the list to be unchanged after a laptop restart. TC-5 is a manual step and has not been done. TC-7 shows the list survives a browser close and reopen with the network off. A person settles this by doing TD-5 by hand.",
-      "AC-1, AC-2 and AC-3 name three browsers, but the brief's config runs Chromium only. Firefox and WebKit are unproved.",
-      "The work folder's public/sw.js differs from the one the QA app serves. The served one matches the TC-9 fix, so the work folder probably still holds the earlier commit's source. I took the QA app as commit 38a943307aa4b9b34d3f9333308b073d38a20680, as given.",
-      "Should the offline cache keep every same-origin file (which TC-9 asks for) or only the app shell (which Code review's security finding asks for)? The product owner decides."
-    ],
-    "note": "Earlier defects: TD-8 (TC-8) is fixed and TD-9 (TC-9) is fixed. Both passed on their first run on the tested commit, in the report of out/run-once/added-checks.spec.ts. Every test the earlier attempts wrote passed on the head, except TC-5, a manual skip."
+    "done": ["Ran offline.spec.ts twice and app.spec.ts once on the changed app; all pass.", "Wrote out/regression.json with decision nothing."],
+    "remaining": ["The QA person reviews the run at the Test run gate."],
+    "decisions": ["No test added: Build's offline test already has the @D-1 tag and covers AC-1 to AC-4."],
+    "uncertain": ["Only the head project (chromium) ran; the other two browsers are not covered by this config."]
   },
-  "suggested_follow_ups": [
-    "Limit public/sw.js runtime caching to an allow-list of app-shell paths, and honour Cache-Control no-store, before any same-origin API or signed-in page is added.",
-    "Run the browser tests against the built bundle in CI (playwright.config.ts and ci.yml), and add Firefox and WebKit projects, as Code review found the CI run uses the Vite dev server.",
-    "Register the service worker only in production builds (src/main.tsx line 11)."
-  ],
+  "suggested_follow_ups": [],
   "possible_injection": [],
   "skipped": [
-    { "item": "TD-5 (TC-5) After the laptop is restarted, the list is unchanged, checked by hand in each of the three browsers", "reason": "TD-5 needs a person to restart the laptop, which an automated browser test cannot do; TC-7 covers a full browser close and reopen." },
-    { "item": "Firefox and WebKit runs of TC-1 to TC-13", "reason": "The brief's Playwright config has one project, head, which runs Chromium only." },
-    { "item": "Added checks (step 4)", "reason": "This is a rerun after Build's fix: the brief says to add no check." }
-  ],
-  "callers": [
-    {
-      "caller": "dshaw-yozu/ada-trial-tada-r2, src/App.tsx line 5 and line 14 (loadTasks)",
-      "interface": "localStorage key tasks (src/tasks.ts loadTasks)",
-      "grade": "no_impact",
-      "checked": "running_app",
-      "detail": "Reads the stored list on start and on a storage event from another tab, and shows each id, title, dueDate and tags. TC-4 and TC-13 drive it."
-    },
-    {
-      "caller": "dshaw-yozu/ada-trial-tada-r2, src/App.tsx line 22 (addTask)",
-      "interface": "localStorage key tasks (src/tasks.ts addTask)",
-      "grade": "no_impact",
-      "checked": "running_app",
-      "detail": "Writes the list after reading it again, so a task from another tab is kept, and shows the blank-title message. TC-10 and TC-13 drive it."
-    },
-    {
-      "caller": "dshaw-yozu/ada-trial-tada-r2, src/main.tsx line 13",
-      "interface": "service worker /sw.js",
-      "grade": "no_impact",
-      "checked": "running_app",
-      "detail": "Registers the worker on load. TC-1, TC-4, TC-7 and TC-9 open the app offline through it."
-    }
+    {"item": "Firefox and WebKit runs", "reason": "The brief's config has one project and only chromium was installed."}
   ]
 }
