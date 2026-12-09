@@ -4,6 +4,10 @@ import { expect, test } from "@playwright/test";
 test("tasks are added offline and keep their order after a reload", async ({ page, context }) => {
   await page.goto("/");
   await page.evaluate(() => navigator.serviceWorker.ready);
+  // One reload with the network on, so the worker keeps every file the page fetches: the dev server
+  // serves modules that no install-time precache can list.
+  await page.reload();
+  await expect(page.getByLabel("Title")).toBeVisible();
   await context.setOffline(true);
   await page.reload();
 
