@@ -28,12 +28,12 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
   event.respondWith(
     caches.open(CACHE).then(async (cache) => {
-      // Only app-shell paths, those precached at install, are ever stored or served from the cache.
+      // Same-origin files are kept as they are fetched, so a file fetched after install works offline too.
       const known = await cache.match(request, { ignoreVary: true });
       const shell = known ?? (request.mode === "navigate" ? await cache.match("/") : undefined);
       try {
         const response = await fetch(request);
-        if (known && response.ok) event.waitUntil(cache.put(request, response.clone()));
+        if (response.ok) event.waitUntil(cache.put(request, response.clone()));
         return response;
       } catch {
         return shell ?? Response.error();

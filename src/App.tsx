@@ -53,10 +53,14 @@ export function App() {
       <ul>
         {tasks.map((task) => (
           <li key={task.id}>
-            <span>{task.title}</span>
-            {task.dueDate && <time dateTime={task.dueDate}>{task.dueDate}</time>}
+            <span>{task.title}</span>{" "}
+            {task.dueDate && (
+              <>
+                <time dateTime={task.dueDate}>{task.dueDate}</time>{" "}
+              </>
+            )}
             {task.tags.map((tag) => (
-              <span key={tag}>{tag}</span>
+              <span key={tag}>{tag} </span>
             ))}
           </li>
         ))}

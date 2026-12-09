@@ -75,3 +75,11 @@ test("a task saved by another tab appears after the storage event", () => {
 
   expect(screen.getByText("elsewhere")).toBeDefined();
 });
+
+test("each tag of a task reads as its own word", () => {
+  render(<App />);
+  add("Weekly shop", "2026-12-19", "home, food, budget");
+
+  const text = screen.getAllByRole("listitem")[0].textContent ?? "";
+  expect(text.split(/\s+/)).toEqual(expect.arrayContaining(["2026-12-19", "home", "food", "budget"]));
+});

@@ -27,3 +27,21 @@ test("tasks are added offline and keep their order after a reload", async ({ pag
   await expect(items.nth(2)).toContainText("third");
   await expect(items.nth(2)).toContainText("c");
 });
+
+test("a file fetched after install is kept for use offline", async ({ page, context }) => {
+  await page.goto("/");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  const fetchStatus = (url: string) =>
+    page.evaluate(async (u) => {
+      try {
+        return String((await fetch(u)).status);
+      } catch (e) {
+        return `failed: ${(e as Error).message}`;
+      }
+    }, url);
+
+  expect(await fetchStatus("/sw.js")).toBe("200");
+  await context.setOffline(true);
+  expect(await fetchStatus("/sw.js")).toBe("200");
+});
