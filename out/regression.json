@@ -1,14 +1,14 @@
 {
   "schema": "ada.regression.v1",
-  "decision": "add",
-  "reason": "One test earns a lasting place: adding tasks offline, in order, after a reload. It already exists, so it gains a due-date check.",
+  "decision": "nothing",
+  "reason": "No test change needed. Build's offline test already covers the key behaviour, including due date and tags, and passes twice on the changed app.",
   "tests": [
     {
       "path": "test/e2e/offline.spec.ts",
       "title": "tasks are added offline and keep their order after a reload",
-      "change": "extended",
+      "change": "kept",
       "tags": ["@D-1"],
-      "reason": "Covers offline add with title, due date, tags and order after reload. It now also checks the due date shows after reload."
+      "reason": "Adds 3 tasks offline with due date and tags, then checks order after reload. It covers AC-1 to AC-4, so it needs no new step."
     }
   ],
   "blast_radius": [
