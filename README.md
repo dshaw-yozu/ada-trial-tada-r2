@@ -2,6 +2,8 @@
 
 A one-page React app in TypeScript, built with Vite, with unit tests in Vitest and browser tests in Playwright.
 
+This repository is used by Ada's rehearsal kit.
+
 ## On a laptop
 
 You need Node 24.
