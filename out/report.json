@@ -5,26 +5,65 @@
   "deliverable": {"id": "f0315b68-0f41-483f-b9b6-57675c24590f", "ref": "D-1", "version": 3},
   "stage": "test_run",
   "outcome": "completed",
-  "plan": "Keep the existing @D-1 offline test, extend it with a due-date check, and run it and the app heading test through the config.",
-  "acceptance_criteria": [],
+  "plan": "Rerun after Build's fix, with no check added: run the existing browser and unit tests of the changed area, rerun TC-1 to TC-13 from the test branch on the QA app at d420d178, say whether the earlier defects TC-8 and TC-9 are fixed, then play the walkthrough last.",
+  "acceptance_criteria": [
+    {"id": "AC-1", "status": "not_addressed", "tests": ["TC-1", "TC-4", "TC-6", "TC-7", "TC-9", "TC-12", "TC-5 (skipped, manual)"]},
+    {"id": "AC-2", "status": "met", "tests": ["TC-2", "TC-10"]},
+    {"id": "AC-3", "status": "met", "tests": ["TC-3", "TC-8", "TC-11"]},
+    {"id": "AC-4", "status": "met", "tests": ["TC-4", "TC-12", "TC-13"]}
+  ],
   "comments_addressed": [],
   "commands": [
-    {"command": "npm ci", "exit": 0, "when": "before_change"},
-    {"command": "npx playwright install chromium", "exit": 0, "when": "before_change"},
-    {"command": "npx playwright test --config=out/playwright.config.ts test/e2e/offline.spec.ts --project=head", "exit": 0, "when": "after_change"},
-    {"command": "npx playwright test --config=out/playwright.config.ts test/e2e/offline.spec.ts --project=head", "exit": 0, "when": "after_change"},
+    {"command": "npm ci --no-audit --no-fund", "exit": 0, "when": "after_change"},
+    {"command": "npx playwright install chromium", "exit": 0, "when": "after_change"},
+    {"command": "ad hoc: curl the served sw.js and diff it with public/sw.js; they differ, the served one keeps every same-origin GET", "exit": 1, "when": "after_change"},
+    {"command": "ad hoc: curl the served /assets/index-4u1R39OO.js; the list item puts a space after the title, the due date and each tag", "exit": 0, "when": "after_change"},
     {"command": "npx playwright test --config=out/playwright.config.ts test/e2e/app.spec.ts --project=head", "exit": 0, "when": "after_change"},
-    {"command": "ada send out/regression.json", "exit": 0, "when": "after_change"}
+    {"command": "npx playwright test --config=out/playwright.config.ts test/e2e/offline.spec.ts --project=head", "exit": 0, "when": "after_change"},
+    {"command": "npx vitest run test/unit/tasks.test.ts test/unit/App.test.tsx", "exit": 0, "when": "after_change"},
+    {"command": "npx playwright test --config=out/playwright.config.ts test/coverage/browser/offline-add.spec.ts --project=head", "exit": 0, "when": "after_change"},
+    {"command": "npx playwright test --config=out/playwright.config.ts test/coverage/browser/order-after-reload.spec.ts --project=head", "exit": 0, "when": "after_change"},
+    {"command": "npx playwright test --config=out/playwright.config.ts test/coverage/browser/no-internet.spec.ts --project=head", "exit": 0, "when": "after_change"},
+    {"command": "npx playwright test --config=out/playwright.config.ts out/run-once/add-task.spec.ts --project=head", "exit": 0, "when": "after_change"},
+    {"command": "npx playwright test --config=out/playwright.config.ts out/run-once/added-checks.spec.ts --project=head", "exit": 0, "when": "after_change"},
+    {"command": "npx playwright test --config=out/playwright.config.ts out/run-once/reopen-browser.spec.ts --project=head", "exit": 0, "when": "after_change"},
+    {"command": "npx playwright test --config=out/playwright.config.ts out/run-once/walkthrough/d-1.spec.ts --project=head", "exit": 0, "when": "after_change"}
   ],
-  "files_changed": ["test/e2e/offline.spec.ts", "out/regression.json"],
-  "diff_lines": 1,
+  "files_changed": ["out/report.json", "out/playwright-report.json"],
+  "diff_lines": 69,
   "handoff": {
-    "done": ["Extended test/e2e/offline.spec.ts; it passed twice.", "Ran test/e2e/app.spec.ts; it passed.", "Sent both Playwright reports and out/regression.json."],
-    "remaining": ["The QA person reviews the run at the Test run gate."],
-    "decisions": ["Kept the lean suite at one test: it already covers AC-1 to AC-4 offline, with order after reload."],
-    "uncertain": ["Firefox and WebKit are not run: the config has only the head project."]
+    "done": [
+      "Existing tests pass on the QA app: test/e2e/app.spec.ts and test/e2e/offline.spec.ts; the 16 unit tests in test/unit/tasks.test.ts and test/unit/App.test.tsx pass.",
+      "TC-1, TC-2, TC-3, TC-4, TC-6, TC-7, TC-8, TC-9, TC-10, TC-11, TC-12 and TC-13 pass on the first run, with no retry; TC-5 is skipped as a manual check.",
+      "TD-8 (TC-8) is fixed: it passed on d420d178 on its first run; the item reads Weekly shop 2026-12-19 home food budget errands.",
+      "TD-9 (TC-9) is fixed: it passed on d420d178 on its first run; the later file is served offline with status 200 from the app's cache.",
+      "The walkthrough D-1 passed once, last, on the head; its report and video were sent."
+    ],
+    "remaining": [
+      "The QA person reviews the run at the Test run gate.",
+      "TC-5: a person restarts the laptop with the network off and checks the list in Chromium, Firefox and WebKit."
+    ],
+    "decisions": [
+      "Medium, confirmed: AC-1 to AC-3 ask for each of three browsers, but the run's config has only the head project in Chromium, so Firefox and WebKit were not run. Left for the QA person.",
+      "Low, confirmed: the fix for TC-9 makes the offline cache keep every same-origin GET, each query string as its own entry, with no bound. TC-9's own evidence shows /assets/index-4u1R39OO.js?build=next kept. This is the risk Code review raised at public/sw.js line 36. No endpoint returns user data today. Left for the product owner.",
+      "AC-1 is given as not addressed, not met: every automated test of it passed, but its designed test TC-5, the laptop restart, needs a person. TC-7, a browser close and reopen offline, passed."
+    ],
+    "uncertain": [
+      "Whether AC-1 to AC-3 hold in Firefox and WebKit: only Chromium ran. A run of the same files in those browsers would settle it.",
+      "Whether the list survives a laptop restart (AC-1): TC-5 is manual and not yet done.",
+      "The work folder's src and public are older than the tested commit: the served sw.js and bundle differ from them. I tested the QA app as given and read the change from the served files. The unit tests ran against the work folder's older source, so they are not evidence for d420d178.",
+      "Whether localStorage is kept long enough for AC-1 (Code review, src/tasks.ts line 49): nothing asks the browser to keep the data. No test can show a browser clearing it."
+    ]
   },
-  "suggested_follow_ups": [],
+  "suggested_follow_ups": [
+    "Limit the offline cache in public/sw.js to the app shell and hashed assets, and respect Cache-Control no-store, while keeping the TC-9 behaviour for new hashed files.",
+    "Run the CI browser tests against the built bundle with BASE_URL set and no warm-up reload, as Code review asked for test/e2e/offline.spec.ts.",
+    "Ask the browser to keep the task data with navigator.storage.persist, if the product owner wants it."
+  ],
   "possible_injection": [],
-  "skipped": []
+  "skipped": [
+    {"item": "TD-5 (TC-5) After the laptop is restarted, the list is unchanged, checked by hand in each of the three browsers", "reason": "TD-5 needs a person to restart the laptop, which an automated browser test cannot do; TC-7 covers a full browser close and reopen."},
+    {"item": "Firefox and WebKit runs of every test", "reason": "The run's Playwright config, fixed by the brief, has only the head project in Chromium."}
+  ],
+  "callers": []
 }
