@@ -23,6 +23,7 @@ test("tasks are added offline and keep their order after a reload", { tag: "@D-1
   await expect(items.nth(0)).toContainText("first");
   await expect(items.nth(0)).toContainText("home");
   await expect(items.nth(0)).toContainText("money");
+  await expect(items.nth(0)).toContainText("2026-12-31");
   await expect(items.nth(1)).toContainText("second");
   await expect(items.nth(2)).toContainText("third");
   await expect(items.nth(2)).toContainText("c");
