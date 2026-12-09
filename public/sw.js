@@ -1,7 +1,18 @@
-// Caches the app as it is fetched, so it opens with no network.
-const CACHE = "tasks-v1";
+// Precaches the app shell at install, so the app opens with no network after one visit.
+const CACHE = "tasks-v2";
 
-self.addEventListener("install", () => self.skipWaiting());
+// The shell is the page and the files it names, so the built, hashed filenames are right.
+async function precache() {
+  const cache = await caches.open(CACHE);
+  const page = await fetch("/", { cache: "reload" });
+  if (!page.ok) throw new Error("app shell not available");
+  const html = await page.clone().text();
+  const assets = [...html.matchAll(/(?:src|href)="(\/[^"/][^"]*)"/g)].map((m) => m[1]);
+  await cache.put("/", page);
+  await cache.addAll(assets.map((url) => new Request(url, { cache: "reload" })));
+}
+
+self.addEventListener("install", (event) => event.waitUntil(precache().then(() => self.skipWaiting())));
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
@@ -16,16 +27,17 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
   event.respondWith(
-    fetch(request)
-      .then((response) => {
-        if (response.ok) {
-          const copy = response.clone();
-          event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy)));
-        }
+    caches.open(CACHE).then(async (cache) => {
+      // Only app-shell paths, those precached at install, are ever stored or served from the cache.
+      const known = await cache.match(request, { ignoreVary: true });
+      const shell = known ?? (request.mode === "navigate" ? await cache.match("/") : undefined);
+      try {
+        const response = await fetch(request);
+        if (known && response.ok) event.waitUntil(cache.put(request, response.clone()));
         return response;
-      })
-      .catch(() =>
-        caches.match(request).then((hit) => hit ?? (request.mode === "navigate" ? caches.match("/") : undefined)),
-      ),
+      } catch {
+        return shell ?? Response.error();
+      }
+    }),
   );
 });

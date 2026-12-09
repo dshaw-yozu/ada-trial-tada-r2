@@ -1,15 +1,31 @@
-import { useState, type FormEvent } from "react";
-import { addTask, loadTasks, parseTags } from "./tasks";
+import { useEffect, useState, type FormEvent } from "react";
+import { addTask, KEY, loadTasks, parseTags } from "./tasks";
 
 export function App() {
   const [tasks, setTasks] = useState(loadTasks);
   const [title, setTitle] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [tags, setTags] = useState("");
+  const [error, setError] = useState("");
+
+  // A task added in another tab shows here too.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === KEY || event.key === null) setTasks(loadTasks());
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
-    setTasks(addTask(tasks, { title, dueDate, tags: parseTags(tags) }));
+    const result = addTask({ title, dueDate, tags: parseTags(tags) });
+    setTasks(result.tasks);
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+    setError("");
     setTitle("");
     setDueDate("");
     setTags("");
@@ -33,6 +49,7 @@ export function App() {
         </label>
         <button type="submit">Add task</button>
       </form>
+      {error && <p role="alert">{error}</p>}
       <ul>
         {tasks.map((task) => (
           <li key={task.id}>

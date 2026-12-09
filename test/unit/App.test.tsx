@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, expect, test } from "vitest";
 import { App } from "../../src/App";
 
@@ -54,4 +54,24 @@ test("the form is cleared after a task is added", () => {
   add("one", "2026-01-01", "x");
 
   expect((screen.getByLabelText("Title") as HTMLInputElement).value).toBe("");
+});
+
+test("a title of only spaces keeps the form and shows a message", () => {
+  render(<App />);
+  add("   ", "2026-01-01", "x");
+
+  expect(screen.getByRole("alert")).toBeDefined();
+  expect((screen.getByLabelText("Due date") as HTMLInputElement).value).toBe("2026-01-01");
+  expect((screen.getByLabelText("Tags") as HTMLInputElement).value).toBe("x");
+  expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+});
+
+test("a task saved by another tab appears after the storage event", () => {
+  render(<App />);
+  localStorage.setItem("tasks", JSON.stringify([{ id: "9", title: "elsewhere", dueDate: null, tags: [] }]));
+  act(() => {
+    window.dispatchEvent(new StorageEvent("storage", { key: "tasks" }));
+  });
+
+  expect(screen.getByText("elsewhere")).toBeDefined();
 });

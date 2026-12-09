@@ -1,9 +1,8 @@
 import { expect, test } from "@playwright/test";
 
+// Run against the built bundle (npm run build, npm run preview, BASE_URL), not the Vite dev server.
 test("tasks are added offline and keep their order after a reload", async ({ page, context }) => {
   await page.goto("/");
-  await page.evaluate(() => navigator.serviceWorker.ready);
-  await page.reload(); // so the worker controls the page and has cached its files
   await page.evaluate(() => navigator.serviceWorker.ready);
   await context.setOffline(true);
   await page.reload();
