@@ -1,0 +1,30 @@
+import { expect, test } from "@playwright/test";
+
+test("tasks are added offline and keep their order after a reload", async ({ page, context }) => {
+  await page.goto("/");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload(); // so the worker controls the page and has cached its files
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await context.setOffline(true);
+  await page.reload();
+
+  const add = async (title: string, due = "", tags = "") => {
+    await page.getByLabel("Title").fill(title);
+    await page.getByLabel("Due date").fill(due);
+    await page.getByLabel("Tags").fill(tags);
+    await page.getByRole("button", { name: "Add task" }).click();
+  };
+  await add("first", "2026-12-31", "home, money");
+  await add("second");
+  await add("third", "", "a, b, c");
+
+  await page.reload();
+  const items = page.getByRole("listitem");
+  await expect(items).toHaveCount(3);
+  await expect(items.nth(0)).toContainText("first");
+  await expect(items.nth(0)).toContainText("home");
+  await expect(items.nth(0)).toContainText("money");
+  await expect(items.nth(1)).toContainText("second");
+  await expect(items.nth(2)).toContainText("third");
+  await expect(items.nth(2)).toContainText("c");
+});
